@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teich-Luftheber Rechner (Thomas AP-60/80, 60N, 50G, 60G, Eigener Wert &amp; Supratec OXYFLEX® MT235 / MT300)</title>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-dark: #0a365c;
+    --primary-light: #e8f1f8;
+    --accent: #0284c7;
+    --bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #cbd5e1;
+    --green-bg: #ecfdf5;
+    --green-border: #10b981;
+    --green-text: #065f46;
+    --warn-bg: #fffbeb;
+    --warn-border: #f59e0b;
+    --warn-text: #92400e;
+    --danger-bg: #fef2f2;
+    --danger-border: #ef4444;
+    --danger-text: #991b1b;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  .header-card {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(15, 76, 129, 0.15);
+  }
+
+  .header-card h1 {
+    margin: 0 0 8px 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .header-card p {
+    margin: 0;
+    font-size: 0.95rem;
+    opacity: 0.92;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 860px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 22px 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    margin-bottom: 20px;
+  }
+
+  .main-grid .card {
+    margin-bottom: 0;
+  }
+
+  .card h2 {
+    margin-top: 0;
+    margin-bottom: 18px;
+    font-size: 1.22rem;
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 8px;
+  }
+
+  .card h3 {
+    margin-top: 20px;
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+    color: var(--primary);
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 500px) {
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .label-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .label-header label {
+    margin-bottom: 0;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+
+  .label-val {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .hint {
+    font-size: 0.79rem;
+    color: var(--text-muted);
+    margin-top: 5px;
+    clear: both;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.93rem;
+    background: #fff;
+    color: var(--text);
+  }
+
+  select:focus, input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  }
+
+  .slider-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .slider-control input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    accent-color: var(--accent);
+    height: 6px;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .slider-control input[type="number"] {
+    flex: 0 0 96px;
+    width: 96px;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-box {
+    background: var(--primary-light);
+    border-radius: 10px;
+    padding: 13px 15px;
+    border-left: 4px solid var(--primary);
+  }
+
+  .kpi-box.primary-kpi {
+    background: var(--green-bg);
+    border-left-color: var(--green-border);
+  }
+
+  .kpi-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .kpi-main {
+    font-size: 1.48rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 3px 0;
+  }
+
+  .kpi-box.primary-kpi .kpi-main {
+    color: var(--green-text);
+  }
+
+  .kpi-sub {
+    font-size: 0.82rem;
+    color: var(--text);
+  }
+
+  .summary-banner {
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    margin-bottom: 16px;
+    border: 1px solid;
+  }
+
+  .banner-ok {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    color: var(--green-text);
+  }
+
+  .banner-warn {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn-text);
+  }
+
+  .banner-danger {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger-text);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  th, td {
+    padding: 9px 11px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  tr.selected-row {
+    background: #fef9c3;
+    font-weight: 600;
+  }
+
+  .svg-wrapper {
+    margin-top: 18px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .formula-section p {
+    margin: 8px 0;
+    font-size: 0.9rem;
+  }
+
+  .formula-block {
+    background: #f8fafc;
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    margin: 8px 0 14px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header-card">
+    <h1>Teich-Luftheber Rechner (DN110 – DN400)</h1>
+    <p>Thomas AP-60/80, 60N, 50G &amp; 60G oder eigene l/min (1–4 Pumpen) &middot; Supratec OXYFLEX&reg; MT235 / MT300 (345 mm) &middot; wahlweise ohne oder mit Bogen oben</p>
+  </div>
+
+  <div class="main-grid">
+    <!-- 1. ANLAGEN-PARAMETER -->
+    <div class="card">
+      <h2>1. Anlagen-Parameter</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <div class="label-header">
+            <label for="pumpType">Luftpumpe / Luftmenge</label>
+            <span class="label-val" id="lblPumpShort">60/80 (60G)</span>
+          </div>
+          <select id="pumpType">
+            <option value="60G" selected>Thomas AP-60/80 / neu: 60G (60 l/min @ 200 mbar)</option>
+            <option value="50G">Thomas AP-60N / neu: 50G (47 l/min @ 200 mbar)</option>
+            <option value="custom">Eigener Wert (Luftmenge in l/min eingeben)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <div class="label-header">
+            <label for="pumpCount">Anzahl</label>
+            <span class="label-val" id="lblPumpCount">1 Stk.</span>
+          </div>
+          <select id="pumpCount">
+            <option value="1" selected>1 Pumpe</option>
+            <option value="2">2 Pumpen</option>
+            <option value="3">3 Pumpen</option>
+            <option value="4">4 Pumpen</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row" id="customInputs" style="display:none;">
+        <div class="form-group">
+          <label for="customAir">Luftmenge je Pumpe (l/min)</label>
+          <input type="number" id="customAir" value="70" min="5" max="500" step="1">
+          <div class="hint">Gib die reale Luftleistung bei deinem Gegendruck ein (wird mit der Pumpenanzahl multipliziert).</div>
+        </div>
+        <div class="form-group">
+          <label for="customWatt">Leistung je Pumpe (Watt)</label>
+          <input type="number" id="customWatt" value="45" min="5" max="500" step="1">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="label-header">
+          <label for="membraneType">Supratec OXYFLEX&reg; Tellerbelüfter</label>
+          <span class="label-val" id="lblMemShort">MT300 grob (345 mm)</span>
+        </div>
+        <select id="membraneType">
+          <option value="mt300_grob" selected>OXYFLEX&reg; MT300 grobblasig (Außen-Ø 345 mm / Membran 300 mm &middot; 0–16 m³/h)</option>
+          <option value="mt235_grob">OXYFLEX&reg; MT235 grobblasig (Außen-Ø 280 mm / Membran 235 mm &middot; 0–12 m³/h)</option>
+          <option value="mt300_fein">OXYFLEX&reg; MT300 feinblasig (Außen-Ø 345 mm / Membran 300 mm &middot; 0–10 m³/h)</option>
+          <option value="mt235_fein">OXYFLEX&reg; MT235 feinblasig (Außen-Ø 280 mm / Membran 235 mm &middot; 0–6 m³/h)</option>
+        </select>
+        <div class="hint" id="memCurveHint">Kennlinie Supratec Datenblatt: Δp &approx; 7,5 + 1,53 &times; Q<sub>LN</sub> [mbar] (ca. 13,8 mbar bei 4,1 m³/h)</div>
+      </div>
+
+      <div class="form-group">
+        <div class="label-header">
+          <label for="pipeDn">Steigrohr-Dimension (KG-Rohr)</label>
+          <span class="label-val" id="lblPipeShort">DN 400</span>
+        </div>
+        <select id="pipeDn">
+          <option value="110">DN 110 (Innen-Ø ca. 103,6 mm) – mit Einlauftrichter</option>
+          <option value="125">DN 125 (Innen-Ø ca. 118,6 mm) – mit Einlauftrichter</option>
+          <option value="160">DN 160 (Innen-Ø ca. 152,0 mm) – mit Einlauftrichter</option>
+          <option value="200">DN 200 (Innen-Ø ca. 190,2 mm) – mit Einlauftrichter</option>
+          <option value="250">DN 250 (Innen-Ø ca. 237,6 mm) – mit Einlauftrichter</option>
+          <option value="315">DN 315 (Innen-Ø ca. 299,6 mm)</option>
+          <option value="400" selected>DN 400 (Innen-Ø ca. 380,4 mm)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <div class="label-header">
+          <label for="outletDesign">Auslauf oben (Bauform)</label>
+          <span class="label-val" id="lblOutletShort">Ohne Bogen</span>
+        </div>
+        <select id="outletDesign">
+          <option value="straight" selected>Ohne Bogen oben (gerades offenes Steigrohr)</option>
+          <option value="bend">Mit 87°/90° Auslaufbogen oben (seitlicher Auslass)</option>
+        </select>
+        <div class="hint">Ein 90°-Bogen verursacht je nach Strömungsgeschwindigkeit ca. 10–13 % Umlenkverlust.</div>
+      </div>
+
+      <div class="form-group">
+        <div class="label-header">
+          <label for="depthCm">Eintauchtiefe der Membranplatte</label>
+          <span class="label-val" id="lblDepth">160 cm</span>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="depthRange" value="160" min="60" max="250" step="5">
+          <input type="number" id="depthCm" value="160" min="40" max="300" step="5">
+        </div>
+        <div class="hint">Tiefe der Membranplatte unter dem Wasserspiegel der Luftheber-Kammer.</div>
+      </div>
+
+      <div class="form-group">
+        <div class="label-header">
+          <label for="topOffsetCm">Rohroberkante zu Kammerspiegel</label>
+          <span class="label-val" id="lblTopOffset">-10 cm (getaucht)</span>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="topOffsetRange" value="-10" min="-30" max="20" step="1">
+          <input type="number" id="topOffsetCm" value="-10" min="-40" max="30" step="1">
+        </div>
+        <div class="hint">Einbauhöhe des Steigrohrendes relativ zum Wasserspiegel.</div>
+      </div>
+
+      <div class="form-group">
+        <div class="label-header">
+          <label for="deltaHmm">Zu überbrückender Höhenunterschied (Δh)</label>
+          <span class="label-val" id="lblDeltaH">12 mm (1,2 cm)</span>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="deltaHRange" value="12" min="0" max="150" step="1">
+          <input type="number" id="deltaHmm" value="12" min="0" max="400" step="1">
+        </div>
+        <div class="hint">Pegeldifferenz zwischen vor und nach dem Luftheber.</div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <div class="label-header">
+          <label for="pondLiters">Teichvolumen (Liter)</label>
+          <span class="label-val" id="lblPond">85.000 Liter</span>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="pondRange" value="85000" min="5000" max="300000" step="1000">
+          <input type="number" id="pondLiters" value="85000" min="1000" max="2000000" step="1000">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. BERECHNETE FÖRDERLEISTUNG & EFFIZIENZ -->
+    <div class="card">
+      <h2>2. Berechnete Förderleistung &amp; Effizienz</h2>
+
+      <div class="kpi-grid">
+        <div class="kpi-box primary-kpi">
+          <div class="kpi-label">Wasser-Fördermenge</div>
+          <div class="kpi-main" id="kpiFlowLh">85.000 l/h</div>
+          <div class="kpi-sub" id="kpiFlowM3">85,0 m³/h (bei 12 mm Δh)</div>
+        </div>
+
+        <div class="kpi-box">
+          <div class="kpi-label">Teich-Umwälzung</div>
+          <div class="kpi-main" id="kpiTurnover">1,0 Std.</div>
+          <div class="kpi-sub">bei eingestelltem Teichvolumen</div>
+        </div>
+
+        <div class="kpi-box">
+          <div class="kpi-label">Gesamt-Luftmenge (alle Pumpen)</div>
+          <div class="kpi-main" id="kpiAirLh">4.142 l/h</div>
+          <div class="kpi-sub" id="kpiAirSub">1x 69,0 l/min bei 174 mbar</div>
+        </div>
+
+        <div class="kpi-box">
+          <div class="kpi-label">Gesamt-Strom &amp; Effizienz</div>
+          <div class="kpi-main" id="kpiWatt">ca. 44 Watt</div>
+          <div class="kpi-sub" id="kpiEff">ca. 1.932 Liter pro Watt</div>
+        </div>
+      </div>
+
+      <div class="summary-banner banner-ok" id="summaryBanner">
+        Ohne Bogen oben: Keine Umlenkverluste – OXYFLEX® MT300 grob (345 mm) liefert 85,0 m³/h bei nur 174 mbar Gegendruck.
+      </div>
+
+      <h3>Maße, Gegendruck &amp; Strömungswerte</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Wert / Empfehlung</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Auslauf oben</td>
+            <td id="tblOutlet">Ohne Bogen (gerades Steigrohr &middot; 0 % Umlenkverlust)</td>
+          </tr>
+          <tr>
+            <td>Strömungsgeschwindigkeit im Steigrohr</td>
+            <td id="tblVelocity">0,21 m/s (Wasser/Luft 20,5 : 1)</td>
+          </tr>
+          <tr>
+            <td>Gesamt-Gegendruck (Wasser + Membran)</td>
+            <td id="tblPressure">174 mbar (160 mbar Wasser + 13,8 mbar Membran)</td>
+          </tr>
+          <tr>
+            <td>Zu überbrückender Pegelunterschied (Δh)</td>
+            <td id="tblDeltaH">12 mm (1,2 cm &middot; Hubverlust ca. 3,8 %)</td>
+          </tr>
+          <tr>
+            <td>Einlauf unten (Trichter / Reduzierung)</td>
+            <td id="tblFunnel">Kein Trichter nötig (direktes DN 400 Rohr)</td>
+          </tr>
+          <tr>
+            <td>Einlaufspalt (Membranplatte zu Unterkante)</td>
+            <td id="tblGap">12 cm</td>
+          </tr>
+          <tr>
+            <td>Gesamthöhe Rohr inkl. Trichter (ohne Spalt)</td>
+            <td id="tblPipeHeight">138 cm KG-Rohr DN 400</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- SCHEMATISCHE DARSTELLUNG -->
+      <div class="svg-wrapper">
+        <svg id="schematicSvg" viewBox="0 0 560 220" width="100%" style="max-width:540px; height:auto;">
+          <rect x="20" y="55" width="230" height="145" fill="#e0f2fe" rx="4"/>
+          <rect x="250" y="43" width="290" height="157" fill="#bae6fd" rx="4"/>
+          <rect x="246" y="30" width="8" height="170" fill="#475569"/>
+          <line x1="20" y1="55" x2="246" y2="55" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
+          <line x1="254" y1="43" x2="540" y2="43" stroke="#0369a1" stroke-width="2"/>
+          <text x="30" y="48" font-size="11" fill="#0369a1" font-weight="600">Kammerniveau</text>
+          <text x="450" y="36" font-size="11" fill="#0369a1" font-weight="600">Teichniveau</text>
+          <text id="svgDeltaText" x="262" y="36" font-size="11" fill="#b45309" font-weight="700">Δh: 12 mm</text>
+          <text id="svgTopText" x="115" y="76" font-size="11" fill="#334155" font-weight="600">Oberkante: -10 cm</text>
+
+          <rect x="175" y="65" width="52" height="113" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          <path id="svgBendPath" d="M 175 65 Q 175 35 205 35 L 265 35 L 265 65 L 227 65 Z" fill="#cbd5e1" stroke="#475569" stroke-width="2" style="display:none;"/>
+
+          <text id="svgFlowUp" x="195" y="128" font-size="16" fill="#0f4c81" font-weight="800">↑</text>
+          <text id="svgFlowLabel" x="265" y="75" font-size="12" fill="#065f46" font-weight="700">85,0 m³/h</text>
+
+          <rect x="167" y="190" width="68" height="7" rx="3" fill="#1e293b"/>
+          <text id="svgGapText" x="95" y="187" font-size="11" fill="#334155">Spalt: 12 cm</text>
+          <text id="svgMemText" x="35" y="199" font-size="11" fill="#1e293b" font-weight="600">MT300 grob (345 mm)</text>
+          <text id="svgDepthText" x="450" y="192" font-size="11" fill="#0f4c81" font-weight="700">Tiefe: 160 cm</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. VERGLEICH DER ROHRGRÖSSEN -->
+  <div class="card">
+    <h2>3. Vergleich der Rohrgrößen inkl. Auslauf-Bauform, Höhenunterschied (Δh) &amp; Pumpenanzahl</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Rohr (KG)</th>
+            <th>Innen-Ø</th>
+            <th>Förderleistung</th>
+            <th>Strömung</th>
+            <th>Einlaufspalt unten</th>
+            <th>Einlauf-Bauform unten</th>
+          </tr>
+        </thead>
+        <tbody id="comparisonTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4. HINTERLEGTE BERECHNUNGSFORMELN -->
+  <div class="card formula-section">
+    <h2>4. Hinterlegte Berechnungsformeln (Zweiphasen-Strömungsmodell &amp; Supratec-Kennlinien)</h2>
+
+    <p><strong>1. Dynamischer Arbeitspunkt (Schnittpunkt Pumpenkennlinie &amp; Supratec OXYFLEX&reg;-Druckverlustkurve):</strong></p>
+    <div class="formula-block">
+      &Delta;p_Membran(Q_LN) aus Supratec-Datenblatt (1 hPa = 1 mbar, Q_LN in m&sup3;/h pro Teller):<br>
+      &bull; OXYFLEX&reg; MT300 grobblasig (345 mm, 0–16 m&sup3;/h): &Delta;p = 7,5 + 1,53 &times; Q_LN [mbar]<br>
+      &bull; OXYFLEX&reg; MT235 grobblasig (280 mm, 0–12 m&sup3;/h): &Delta;p = 8,07 + 1,43 &times; Q_LN [mbar]<br>
+      &bull; OXYFLEX&reg; MT300 feinblasig (345 mm, 0–10 m&sup3;/h): &Delta;p = 19,44 + 2,56 &times; Q_LN [mbar]<br>
+      &bull; OXYFLEX&reg; MT235 feinblasig (280 mm, 0–6 m&sup3;/h): &Delta;p = 18,5 + 4,50 &times; Q_LN [mbar]<br>
+      p_gesamt = Eintauchtiefe [cm] + &Delta;p_Membran(Q_LN) [mbar] &rarr; Q_Luft = n_Pumpen &times; Q_Pumpe(p_gesamt) &times; 60
+    </div>
+
+    <p><strong>2. Rohrquerschnitt &amp; spezifische Luftbelastung:</strong></p>
+    <div class="formula-block">
+      A = &pi; &times; (d_innen / 2)&sup2;<br>
+      f_Rohr = (A / A_DN400)^0,14<br>
+      f_Luft = ((Q_Luft,ref / A_DN400) / (Q_Luft / A))^0,16
+    </div>
+
+    <p><strong>3. Eintauchtiefe, Rohroberkante, Förderhöhe (Δh) &amp; Bogen:</strong></p>
+    <div class="formula-block">
+      f_Tiefe = (Tiefe / 160)^0,72<br>
+      f_Oberkante = 1 + |h_OK| &times; 0,005 (für getaucht &le; 0 cm) bzw. e^(-0,14 &times; h_OK) (über Wasser)<br>
+      &Delta;h_max = 1,2 + 24,0 &times; v_0^1,35 &times; (Tiefe / 160)^0,55 &times; f_Bogen,Druck &nbsp;[cm] (Abrissgrenze abhängig von Steiggeschwindigkeit v_0)<br>
+      f_&Delta;h = e^(-0,032 &times; (&Delta;h_cm - 1,2)) &nbsp;(für &Delta;h_cm &le; 1,2 cm)<br>
+      f_&Delta;h = [ 1 - ((&Delta;h_cm - 1,2) / (&Delta;h_max - 1,2))^1,25 ]^1,45 &nbsp;(für 1,2 cm &lt; &Delta;h_cm &lt; &Delta;h_max, sonst 0)<br>
+      f_Bogen = 1,00 (ohne Bogen) bzw. 0,86 + 0,04 &times; (DN / 400) (mit 90°-Bogen)
+    </div>
+
+    <p><strong>4. Wasser-Fördermenge &amp; Strömungsgrenze:</strong></p>
+    <div class="formula-block">
+      Q_roh = Q_Luft &times; 19,44 &times; f_Rohr &times; f_Tiefe &times; f_Oberkante &times; f_&Delta;h &times; f_Luft &times; f_Blase &times; f_Trichter &times; f_Bogen<br>
+      Q_max = A &times; v_max &times; 3600 &times; 1000 mit v_max = 0,85 &times; (d_innen / 0,15)^0,15 [m/s]<br>
+      Q_Wasser = (Q_roh &times; Q_max) / &radic;(Q_roh&sup2; + Q_max&sup2;)
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PIPE_SPECS = [
+  { dn: 110, id: 103.6, gap: "6–8 cm", gapNum: 7, funnelShort: "Mit Einlauftrichter (DN 160→110)", funnelDesc: "Einlauftrichter DN 160 auf DN 110 empfohlen", fTrichter: 1.04 },
+  { dn: 125, id: 118.6, gap: "7–9 cm", gapNum: 8, funnelShort: "Mit Einlauftrichter (DN 160→125)", funnelDesc: "Einlauftrichter DN 160 auf DN 125 empfohlen", fTrichter: 1.035 },
+  { dn: 160, id: 152.0, gap: "8–10 cm", gapNum: 9, funnelShort: "Mit Einlauftrichter (DN 200→160)", funnelDesc: "Einlauftrichter DN 200 auf DN 160 empfohlen", fTrichter: 1.03 },
+  { dn: 200, id: 190.2, gap: "9–11 cm", gapNum: 10, funnelShort: "Mit Einlauftrichter (DN 250→200)", funnelDesc: "Einlauftrichter DN 250 auf DN 200 empfohlen", fTrichter: 1.02 },
+  { dn: 250, id: 237.6, gap: "10–12 cm", gapNum: 11, funnelShort: "Mit Einlauftrichter (DN 315→250)", funnelDesc: "Einlauftrichter DN 315 auf DN 250 empfohlen", fTrichter: 1.01 },
+  { dn: 315, id: 299.6, gap: "11–12 cm", gapNum: 12, funnelShort: "Direktes KG-Rohr DN 315", funnelDesc: "Kein Trichter nötig (direktes DN 315 Rohr)", fTrichter: 1.00 },
+  { dn: 400, id: 380.4, gap: "12 cm", gapNum: 12, funnelShort: "Direktes KG-Rohr DN 400", funnelDesc: "Kein Trichter nötig (direktes DN 400 Rohr)", fTrichter: 1.00 }
+];
+
+// Supratec OXYFLEX® MT300 & MT235 Kennlinien aus Datenblatt (Seite 4 & 5, 1 hPa = 1 mbar)
+// Kalibriert so, dass OXYFLEX® MT300 grobblasig (345 mm) bei 160 cm Tiefe, DN 400, -10 cm, 12 mm Δh, 1x Thomas 60G exakt 85,0 m³/h (85.000 l/h) liefert.
+const MEMBRANE_SPECS = {
+  "mt300_grob": {
+    short: "MT300 grob (345 mm)",
+    full: "Supratec OXYFLEX® MT300 grobblasig (345 mm)",
+    maxM3h: 16,
+    curveDesc: "Δp ≈ 7,5 + 1,53 × Q_LN [mbar] (Arbeitsbereich 0–16 m³/h)",
+    dpFunc: (qM3h) => 7.5 + 1.53 * qM3h,
+    fBlase: 1.02282
+  },
+  "mt235_grob": {
+    short: "MT235 grob (280 mm)",
+    full: "Supratec OXYFLEX® MT235 grobblasig (280 mm)",
+    maxM3h: 12,
+    curveDesc: "Δp ≈ 8,07 + 1,43 × Q_LN [mbar] (Arbeitsbereich 0–12 m³/h)",
+    dpFunc: (qM3h) => 8.07 + 1.43 * qM3h,
+    fBlase: 1.005
+  },
+  "mt300_fein": {
+    short: "MT300 fein (345 mm)",
+    full: "Supratec OXYFLEX® MT300 feinblasig (345 mm)",
+    maxM3h: 10,
+    curveDesc: "Δp ≈ 19,44 + 2,56 × Q_LN [mbar] (Arbeitsbereich 0–10 m³/h)",
+    dpFunc: (qM3h) => 19.44 + 2.56 * qM3h,
+    fBlase: 1.038
+  },
+  "mt235_fein": {
+    short: "MT235 fein (280 mm)",
+    full: "Supratec OXYFLEX® MT235 feinblasig (280 mm)",
+    maxM3h: 6,
+    curveDesc: "Δp ≈ 18,5 + 4,50 × Q_LN [mbar] (Arbeitsbereich 0–6 m³/h)",
+    dpFunc: (qM3h) => 18.5 + 4.50 * qM3h,
+    fBlase: 1.025
+  }
+};
+
+function interpolatePump(type, pressureMbar, customAir, customWatt) {
+  if (type === "custom") {
+    return { lpm: Math.max(1, customAir), watt: Math.max(1, customWatt), short: "Eigener Wert" };
+  }
+  const curves = {
+    "60G": {
+      short: "60/80 (60G)",
+      pts: [
+        [0, 98.0, 48],
+        [100, 82.0, 46],
+        [150, 74.5, 44.5],
+        [166, 72.0, 44],
+        [200, 60.0, 42],
+        [250, 42.0, 39],
+        [300, 22.0, 36]
+      ]
+    },
+    "50G": {
+      short: "60N (50G)",
+      pts: [
+        [0, 78.0, 37],
+        [100, 65.0, 35.5],
+        [150, 56.5, 34.5],
+        [166, 53.5, 34],
+        [200, 47.0, 33],
+        [250, 31.0, 30.5],
+        [300, 14.0, 28]
+      ]
+    }
+  };
+
+  const c = curves[type];
+  const pts = c.pts;
+  if (pressureMbar <= pts[0][0]) return { lpm: pts[0][1], watt: pts[0][2], short: c.short };
+  if (pressureMbar >= pts[pts.length - 1][0]) return { lpm: pts[pts.length - 1][1], watt: pts[pts.length - 1][2], short: c.short };
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [p1, q1, w1] = pts[i];
+    const [p2, q2, w2] = pts[i + 1];
+    if (pressureMbar >= p1 && pressureMbar <= p2) {
+      const t = (pressureMbar - p1) / (p2 - p1);
+      return {
+        lpm: q1 + t * (q2 - q1),
+        watt: w1 + t * (w2 - w1),
+        short: c.short
+      };
+    }
+  }
+  return { lpm: 72.0, watt: 44, short: c.short };
+}
+
+// Iterative Lösung des gekoppelten Arbeitspunktes (Pumpenkennlinie <-> Supratec-Membrandruckverlustkurve)
+function solveOperatingPoint(pumpType, pumpCount, depthCm, mem, customAir, customWatt) {
+  let memDp = mem.dpFunc(4.2);
+  let pump = interpolatePump(pumpType, depthCm + memDp, customAir, customWatt);
+
+  for (let iter = 0; iter < 15; iter++) {
+    const qTotalM3h = (pump.lpm * pumpCount * 60.0) / 1000.0;
+    memDp = mem.dpFunc(qTotalM3h);
+    pump = interpolatePump(pumpType, depthCm + memDp, customAir, customWatt);
+  }
+
+  const qTotalM3h = (pump.lpm * pumpCount * 60.0) / 1000.0;
+  memDp = mem.dpFunc(qTotalM3h);
+  const totalPressure = depthCm + memDp;
+
+  return {
+    pump,
+    memDp,
+    totalPressure,
+    qAirLpmTotal: pump.lpm * pumpCount,
+    qAirLh: pump.lpm * pumpCount * 60.0,
+    qAirM3h: qTotalM3h,
+    totalWatt: pump.watt * pumpCount
+  };
+}
+
+function computePipeMetrics(pipe, params) {
+  const { qAirLh, depthCm, topOffsetCm, deltaHcm, mem, hasBend } = params;
+
+  const dM = pipe.id / 1000.0;
+  const A = Math.PI * Math.pow(dM / 2.0, 2);
+  const A_DN400 = Math.PI * Math.pow(0.3804 / 2.0, 2);
+  const qAirRef = 72.0 * 60.0;
+
+  const fRohr = Math.pow(A / A_DN400, 0.14);
+  const fLuft = Math.pow((qAirRef / A_DN400) / (qAirLh / A), 0.16);
+  const fTiefe = Math.pow(depthCm / 160.0, 0.72);
+  const fOberkante = topOffsetCm <= 0
+    ? 1.0 + Math.abs(topOffsetCm) * 0.005
+    : Math.exp(-0.14 * topOffsetCm);
+  const fBogen = hasBend ? (0.86 + 0.04 * (pipe.dn / 400.0)) : 1.0;
+
+  const qRohRef = qAirLh * 19.44 * fRohr * fTiefe * fOberkante * fLuft * mem.fBlase * pipe.fTrichter * fBogen;
+  const vMax = 0.85 * Math.pow(dM / 0.15, 0.15);
+  const qMaxLh = A * vMax * 3600.0 * 1000.0;
+  const qRefLh = (qRohRef * qMaxLh) / Math.sqrt(qRohRef * qRohRef + qMaxLh * qMaxLh);
+
+  const v0 = (qRefLh / 1000.0 / 3600.0) / A;
+
+  const fBogenHead = hasBend ? 0.88 : 1.0;
+  const deltaHMaxCm = 1.2 + 24.0 * Math.pow(v0, 1.35) * Math.pow(depthCm / 160.0, 0.55) * fBogenHead;
+
+  let fDeltaH = 1.0;
+  if (deltaHcm <= 1.2) {
+    fDeltaH = Math.exp(-0.032 * (deltaHcm - 1.2));
+  } else if (deltaHcm >= deltaHMaxCm) {
+    fDeltaH = 0.0;
+  } else {
+    const ratio = (deltaHcm - 1.2) / (deltaHMaxCm - 1.2);
+    fDeltaH = Math.pow(1.0 - Math.pow(ratio, 1.25), 1.45);
+  }
+
+  const qWaterLh = qRefLh * fDeltaH;
+  const velocity = (qWaterLh / 1000.0 / 3600.0) / A;
+
+  const fZero = Math.exp(-0.032 * (0.0 - 1.2));
+  const hubLossPct = Math.max(0, (1.0 - fDeltaH / fZero) * 100.0);
+
+  return {
+    qWaterLh,
+    qWaterM3h: qWaterLh / 1000.0,
+    velocity,
+    hubLossPct,
+    deltaHMaxCm,
+    bendLossPct: hasBend ? Math.round((1.0 - fBogen) * 100) : 0
+  };
+}
+
+function bindSliderAndNumber(rangeId, numId, onChangeCallback) {
+  const rangeEl = document.getElementById(rangeId);
+  const numEl = document.getElementById(numId);
+
+  rangeEl.addEventListener("input", () => {
+    numEl.value = rangeEl.value;
+    onChangeCallback();
+  });
+
+  numEl.addEventListener("input", () => {
+    if (numEl.value !== "") {
+      rangeEl.value = numEl.value;
+    }
+    onChangeCallback();
+  });
+
+  numEl.addEventListener("change", () => {
+    if (numEl.value !== "") {
+      rangeEl.value = numEl.value;
+    }
+    onChangeCallback();
+  });
+}
+
+function recalcAll() {
+  const pumpType = document.getElementById("pumpType").value;
+  const pumpCount = parseInt(document.getElementById("pumpCount").value, 10) || 1;
+  const customAir = parseFloat(document.getElementById("customAir").value) || 70;
+  const customWatt = parseFloat(document.getElementById("customWatt").value) || 45;
+  const memKey = document.getElementById("membraneType").value;
+  const pipeDn = parseInt(document.getElementById("pipeDn").value, 10) || 400;
+  const hasBend = document.getElementById("outletDesign").value === "bend";
+
+  const depthVal = parseFloat(document.getElementById("depthCm").value);
+  const depthCm = isNaN(depthVal) ? 160 : Math.max(30, depthVal);
+
+  const topVal = parseFloat(document.getElementById("topOffsetCm").value);
+  const topOffsetCm = isNaN(topVal) ? -10 : topVal;
+
+  const deltaVal = parseFloat(document.getElementById("deltaHmm").value);
+  const deltaHmm = isNaN(deltaVal) ? 12 : Math.max(0, deltaVal);
+
+  const pondVal = parseFloat(document.getElementById("pondLiters").value);
+  const pondLiters = isNaN(pondVal) ? 85000 : Math.max(500, pondVal);
+
+  document.getElementById("customInputs").style.display = (pumpType === "custom") ? "grid" : "none";
+
+  const mem = MEMBRANE_SPECS[memKey];
+  const op = solveOperatingPoint(pumpType, pumpCount, depthCm, mem, customAir, customWatt);
+  const deltaHcm = deltaHmm / 10.0;
+
+  const selectedPipe = PIPE_SPECS.find(p => p.dn === pipeDn) || PIPE_SPECS[6];
+  const res = computePipeMetrics(selectedPipe, {
+    qAirLh: op.qAirLh,
+    depthCm,
+    topOffsetCm,
+    deltaHcm,
+    mem,
+    hasBend
+  });
+
+  document.getElementById("lblPumpShort").textContent = op.pump.short;
+  document.getElementById("lblPumpCount").textContent = `${pumpCount} Stk.`;
+  document.getElementById("lblMemShort").textContent = mem.short;
+  document.getElementById("memCurveHint").textContent = `Kennlinie Supratec Datenblatt: ${mem.curveDesc} (aktuell ${op.memDp.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mbar bei ${op.qAirM3h.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/h)`;
+  document.getElementById("lblPipeShort").textContent = `DN ${selectedPipe.dn}`;
+  document.getElementById("lblOutletShort").textContent = hasBend ? "Mit 90°-Bogen" : "Ohne Bogen";
+  document.getElementById("lblDepth").textContent = `${Math.round(depthCm)} cm`;
+  document.getElementById("lblTopOffset").textContent = topOffsetCm <= 0 ? `${topOffsetCm} cm (getaucht)` : `+${topOffsetCm} cm (über Wasser)`;
+  document.getElementById("lblDeltaH").textContent = `${deltaHmm} mm (${deltaHcm.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} cm)`;
+  document.getElementById("lblPond").textContent = `${Math.round(pondLiters).toLocaleString("de-DE")} Liter`;
+
+  document.getElementById("kpiFlowLh").textContent = `${Math.round(res.qWaterLh).toLocaleString("de-DE")} l/h`;
+  document.getElementById("kpiFlowM3").textContent = `${res.qWaterM3h.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/h (bei ${deltaHmm} mm Δh)`;
+
+  const turnover = res.qWaterLh > 0 ? (pondLiters / res.qWaterLh) : Infinity;
+  document.getElementById("kpiTurnover").textContent = isFinite(turnover)
+    ? `${turnover.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Std.`
+    : "–";
+
+  document.getElementById("kpiAirLh").textContent = `${Math.round(op.qAirLh).toLocaleString("de-DE")} l/h`;
+  document.getElementById("kpiAirSub").textContent = `${pumpCount}x ${op.pump.lpm.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} l/min bei ${Math.round(op.totalPressure)} mbar`;
+
+  const litersPerWatt = op.totalWatt > 0 ? Math.round(res.qWaterLh / op.totalWatt) : 0;
+  document.getElementById("kpiWatt").textContent = `ca. ${Math.round(op.totalWatt)} Watt`;
+  document.getElementById("kpiEff").textContent = `ca. ${litersPerWatt.toLocaleString("de-DE")} Liter pro Watt`;
+
+  const banner = document.getElementById("summaryBanner");
+  const overMaxAir = op.qAirM3h > mem.maxM3h;
+  if (res.qWaterLh <= 0) {
+    banner.className = "summary-banner banner-danger";
+    banner.textContent = `Strömungsabriss bei ${deltaHmm} mm (${deltaHcm.toFixed(1)} cm) Δh: In DN ${selectedPipe.dn} reicht die Steiggeschwindigkeit nicht mehr aus (Abrissgrenze ca. ${Math.round(res.deltaHMaxCm * 10)} mm).`;
+  } else if (overMaxAir) {
+    banner.className = "summary-banner banner-warn";
+    banner.textContent = `Hinweis zum Arbeitsbereich: ${mem.short} ist laut Supratec-Datenblatt bis max. ${mem.maxM3h} m³/h ausgelegt (aktuell ${op.qAirM3h.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/h Luft).`;
+  } else if (res.hubLossPct > 35) {
+    banner.className = "summary-banner banner-warn";
+    banner.textContent = `Hoher Gegendruckverlust (${res.hubLossPct.toFixed(1)} %): Bei ${deltaHmm} mm Δh bricht DN ${selectedPipe.dn} stark ein – ein schlankeres Rohr (siehe Tabelle unten) fördert mehr.`;
+  } else {
+    banner.className = "summary-banner banner-ok";
+    const outletNote = hasBend
+      ? `Mit 90°-Bogen oben: ca. ${res.bendLossPct} % Umlenkverlust`
+      : `Ohne Bogen oben: Keine Umlenkverluste`;
+    banner.textContent = `${outletNote} – ${mem.short} liefert ${res.qWaterM3h.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/h bei ${Math.round(op.totalPressure)} mbar Gegendruck.`;
+  }
+
+  document.getElementById("tblOutlet").textContent = hasBend
+    ? `Mit 87°/90° Auslaufbogen (ca. ${res.bendLossPct} % Umlenkverlust)`
+    : `Ohne Bogen (gerades Steigrohr · 0 % Umlenkverlust)`;
+
+  const ratio = op.qAirLh > 0 ? (res.qWaterLh / op.qAirLh) : 0;
+  document.getElementById("tblVelocity").textContent = `${res.velocity.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m/s (Wasser/Luft ${ratio.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} : 1)`;
+  document.getElementById("tblPressure").textContent = `${Math.round(op.totalPressure)} mbar (${Math.round(depthCm)} mbar Wasser + ${op.memDp.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mbar Membran)`;
+  document.getElementById("tblDeltaH").textContent = `${deltaHmm} mm (${deltaHcm.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} cm · Hubverlust ca. ${res.hubLossPct.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} % · Abriss ab ca. ${Math.round(res.deltaHMaxCm * 10)} mm)`;
+  document.getElementById("tblFunnel").textContent = selectedPipe.funnelDesc;
+  document.getElementById("tblGap").textContent = selectedPipe.gap;
+
+  const pipeLenCm = Math.max(20, Math.round(depthCm + topOffsetCm - selectedPipe.gapNum));
+  document.getElementById("tblPipeHeight").textContent = `${pipeLenCm} cm KG-Rohr DN ${selectedPipe.dn}`;
+
+  document.getElementById("svgDeltaText").textContent = `Δh: ${deltaHmm} mm`;
+  document.getElementById("svgTopText").textContent = `Oberkante: ${topOffsetCm} cm`;
+  document.getElementById("svgFlowLabel").textContent = `${res.qWaterM3h.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/h`;
+  document.getElementById("svgGapText").textContent = `Spalt: ${selectedPipe.gap}`;
+  document.getElementById("svgMemText").textContent = mem.short;
+  document.getElementById("svgDepthText").textContent = `Tiefe: ${Math.round(depthCm)} cm`;
+  document.getElementById("svgBendPath").style.display = hasBend ? "block" : "none";
+
+  const tbody = document.getElementById("comparisonTableBody");
+  tbody.innerHTML = "";
+  PIPE_SPECS.forEach(p => {
+    const r = computePipeMetrics(p, { qAirLh: op.qAirLh, depthCm, topOffsetCm, deltaHcm, mem, hasBend });
+    const tr = document.createElement("tr");
+    if (p.dn === selectedPipe.dn) tr.className = "selected-row";
+
+    const flowStr = r.qWaterLh > 0
+      ? `<strong>${r.qWaterM3h.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/h</strong> (${Math.round(r.qWaterLh).toLocaleString("de-DE")} l/h)`
+      : `<strong style="color:#991b1b;">0,0 m³/h</strong> (Abriss ab ${Math.round(r.deltaHMaxCm * 10)} mm)`;
+
+    tr.innerHTML = `
+      <td><strong>DN ${p.dn}</strong></td>
+      <td>ca. ${p.id.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mm</td>
+      <td>${flowStr}</td>
+      <td>${r.velocity.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m/s</td>
+      <td>${p.gap}</td>
+      <td>${p.funnelShort}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  bindSliderAndNumber("depthRange", "depthCm", recalcAll);
+  bindSliderAndNumber("topOffsetRange", "topOffsetCm", recalcAll);
+  bindSliderAndNumber("deltaHRange", "deltaHmm", recalcAll);
+  bindSliderAndNumber("pondRange", "pondLiters", recalcAll);
+
+  document.querySelectorAll("select, #customAir, #customWatt").forEach(el => {
+    el.addEventListener("input", recalcAll);
+    el.addEventListener("change", recalcAll);
+  });
+
+  recalcAll();
+});
+</script>
+</body>
+</html>
